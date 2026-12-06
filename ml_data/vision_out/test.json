@@ -1,0 +1,8 @@
+{
+  "image_quality": {
+    "status": "too_low",
+    "reason": "Image could not be read"
+  },
+  "detections": [],
+  "ocr_lines": []
+}
