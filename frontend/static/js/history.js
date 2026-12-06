@@ -52,7 +52,7 @@
       const link = document.createElement("td");
       const a = mk("a", "", "View");
       // Both names are passed, because older pages read ?scan= and newer ones ?id=
-      a.href = CONFIG.PAGES.result + "?id=" + encodeURIComponent(s.id) + "&scan=" + encodeURIComponent(s.id);
+      a.href = CONFIG.PAGES.result + "?id=" + encodeURIComponent(s.scan_id || s.id) + "&scan=" + encodeURIComponent(s.scan_id || s.id);
       link.appendChild(a);
       tr.appendChild(link);
       body.appendChild(tr);

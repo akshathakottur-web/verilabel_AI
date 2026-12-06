@@ -21,11 +21,16 @@
 
   function render(r) {
     // The real field names come from mocks/scan_record_sample.json. Fix them here if they differ.
-    const rules = r.rules || (r.compliance && r.compliance.rules) || [];
+    const cr = r.compliance_result || r.compliance || {};
+    const rules = r.rules || cr.rules || [];
     const score = (r.score !== undefined && r.score !== null) ? r.score
-      : (r.compliance ? r.compliance.score : null);
-    const verdict = r.verdict || (r.compliance && r.compliance.verdict) || "";
-    const quality = r.image_quality || {};
+      : (cr.score !== undefined ? cr.score : null);
+    const VERDICT_TEXT = { COMPLIANT: "Compliant", PARTIAL: "Partially compliant", NON_COMPLIANT: "Non-compliant" };
+    const verdictCode = r.verdict || cr.verdict || "";
+    const verdict = VERDICT_TEXT[verdictCode] || verdictCode;
+    const quality = r.image_quality ||
+      (cr.image_quality_warning ? { status: "too_low", reason: cr.image_quality_warning } : {});
+    function ruleStatus(x) { return x.status || x.result || ""; }
 
     loading.classList.add("hidden");
     document.getElementById("resultBox").classList.remove("hidden");
@@ -50,8 +55,8 @@
       cell(row, rule.name);
       const td = document.createElement("td");
       const badge = document.createElement("span");
-      badge.className = "badge " + (rule.result === "PASS" ? "pass" : "fail");
-      badge.textContent = rule.result;
+      badge.className = "badge " + (ruleStatus(rule) === "PASS" ? "pass" : "fail");
+      badge.textContent = ruleStatus(rule);
       td.appendChild(badge);
       row.appendChild(td);
       cell(row, rule.reason || "");
@@ -59,7 +64,7 @@
     });
 
     const list = document.getElementById("missingList");
-    const failed = rules.filter(function (x) { return x.result === "FAIL"; });
+    const failed = rules.filter(function (x) { return ruleStatus(x) === "FAIL"; });
     if (rules.length === 0) item(list, "No items could be checked for this photo.");
     else if (failed.length === 0) item(list, "No missing items. Everything mandatory was found.");
     else failed.forEach(function (x) { item(list, x.name + ": " + (x.reason || "")); });

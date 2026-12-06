@@ -8,7 +8,7 @@
 
   const MAX_MB = 10; // Ask Member 1 for the real limit
   const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
-  const WAIT_SECONDS = 15;
+  const WAIT_SECONDS = 120;
   let chosenFile = null;
 
   const cameraBtn = document.getElementById("cameraBtn");
@@ -95,7 +95,7 @@
 
     const page = (typeof CONFIG !== "undefined" && CONFIG.PAGES && CONFIG.PAGES.progress)
       ? CONFIG.PAGES.progress
-      : "/templates/progress.html";
+      : "/app/progress/";
     window.location.href = page + "?id=" + encodeURIComponent(scanId);
   });
 })();

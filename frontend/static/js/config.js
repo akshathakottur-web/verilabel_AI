@@ -1,7 +1,7 @@
 // USE_MOCK true  = fake server in the browser (works without Member 1's backend)
 // USE_MOCK false = real APIs. Then open the pages through Django, not the test server.
 const CONFIG = {
-  USE_MOCK: true,
+  USE_MOCK: false,
   API_BASE: "", // empty = same website as the page
 
   // From contracts/API_CONTRACT.md. {id} is replaced by the scan or batch number.
@@ -39,15 +39,15 @@ const CONFIG = {
 
   // Page addresses. Ask Member 1 for the real Django page URLs, then change ONLY these lines.
   PAGES: {
-    signin: "/templates/signin.html",
-    upload: "/templates/upload.html",
-    progress: "/templates/progress.html",
-    result: "/templates/result.html",
-    history: "/templates/history.html",
-    inspector: "/templates/inspector.html",
-    inspector_all: "/templates/inspector_all.html",
-    admin_rules: "/templates/admin_rules.html",
-    admin_history: "/templates/admin_history.html",
-    admin_stats: "/templates/admin_stats.html"
+    signin: "/app/signin/",
+    upload: "/app/upload/",
+    progress: "/app/progress/",
+    result: "/app/result/",
+    history: "/app/history/",
+    inspector: "/app/inspector/",
+    inspector_all: "/app/inspector_all/",
+    admin_rules: "/app/admin_rules/",
+    admin_history: "/app/admin_history/",
+    admin_stats: "/app/admin_stats/"
   }
 };

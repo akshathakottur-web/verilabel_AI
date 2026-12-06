@@ -18,7 +18,13 @@ class SignUpView(APIView):
         if serializer.is_valid():
             user = serializer.save()
             return Response(UserSerializer(user).data, status=status.HTTP_201_CREATED)
-        return Response({'errors': serializer.errors}, status=status.HTTP_400_BAD_REQUEST)
+        first_message = 'Could not create the account.'
+        for messages in serializer.errors.values():
+            if messages:
+                first_message = str(messages[0])
+                break
+        return Response({'error': first_message, 'errors': serializer.errors},
+                        status=status.HTTP_400_BAD_REQUEST)
 
 
 class SignInView(APIView):
