@@ -54,7 +54,7 @@ EXP_RE = re.compile(
 )
 ADDRESS_RE = re.compile(
     r'\b(?:(?:manufactured|marketed|packed|packaged|distributed|imported)\s*(?:and\s*\w+\s*)?by|'
-    r'(?:mfd|mfg|mkt|mktd)\.?\s*by|manufacturer|manufactured\s*at)\b'
+    r'(?:mfd|mfg|mig|mkt|mktd)[\s.:;,]*by|manufacturer|manufactured\s*at)\b'
 )
 RELATIVE_RE = re.compile(
     r'(\d{1,2})\s*(month|day|week|year)s?\s*(?:from|after|of)\s*(?:the\s*)?'
@@ -338,7 +338,7 @@ def nutrient_key(text):
         return None
     if fuzzy('saturated') or 'sat' in ws:
         return 'saturated_fat_g'
-    if 'trans' in ws or fuzzy('unsaturated') or 'mono' in ws or 'poly' in ws:
+    if 'trans' in ws or fuzzy('trans') or fuzzy('unsaturated') or 'mono' in ws or 'poly' in ws:
         return None
     if fuzzy('sodium'):
         return 'sodium_mg'
@@ -351,6 +351,9 @@ def nutrient_key(text):
     if fuzzy('sugars') or 'sugar' in ws:
         return 'total_sugars_g'
     if 'fat' in ws or 'fats' in ws:
+        return 'total_fat_g'
+    # OCR often reads "Total Fat" as "Total Fot" / "Total Fet"
+    if fuzzy('total') and re.search(r'\bf[aoe]t\b', text.lower()):
         return 'total_fat_g'
     return None
 
@@ -403,6 +406,24 @@ def parse_nutrition(block):
     return {k: values[k] for k in NUTRIENT_KEYS if k in values}, used
 
 
+GRAM_KEYS = ['protein_g', 'carbohydrate_g', 'total_sugars_g', 'total_fat_g', 'saturated_fat_g']
+
+
+def rescue_decimals(values):
+    """OCR often drops the decimal point in small nutrition tables (68.4 is read as 684).
+    Nothing can have more than 100 g in 100 g, so if a gram value is above 100 the points were
+    lost for the whole table: put one decimal back in every whole-number gram value.
+    Returns (values, True if it changed anything). The caller lowers the confidence."""
+    grams = [values[k] for k in GRAM_KEYS if k in values]
+    if not grams or max(grams) <= 100 or not all(float(v).is_integer() for v in grams):
+        return values, False
+    fixed = dict(values)
+    for k in GRAM_KEYS:
+        if k in fixed:
+            fixed[k] = round(fixed[k] / 10.0, 1)
+    return fixed, True
+
+
 def find_nutrition(lines, vision_result):
     """Reads the YOLO box and also the text after a 'Nutrition' heading, and keeps the fuller result."""
     options = []
@@ -420,7 +441,9 @@ def find_nutrition(lines, vision_result):
     if not options:
         return missing()
     values, used = max(options, key=lambda option: len(option[0]))
-    return found(values, min_conf(used))
+    values, rescued = rescue_decimals(values)
+    confidence = min_conf(used)
+    return found(values, min(confidence, 0.45) if rescued else confidence)
 
 
 def format_quantity(number, unit):
@@ -445,6 +468,22 @@ def find_net_quantity(lines, vision_result):
         match = QTY_RE.fullmatch(low)
         if match:
             return found(format_quantity(to_float(match.group(1)), match.group(2)), line['conf'])
+    # Third pass: "NET WEIGHT:" and its number are often read as two separate lines on the same
+    # row, and the unit letter can be misread (42 g -> 429). The quantity IS declared, so report it
+    # as found, keep the digits as read, and give it a low confidence so the page says "Please check".
+    for line in pool:
+        if not markers.search(fix_digits(line['text']).lower()):
+            continue
+        middle = (line['box'][1] + line['box'][3]) / 2.0
+        height = max(line['box'][3] - line['box'][1], 1)
+        for other in pool:
+            if other is line or other['box'][0] < line['box'][0]:
+                continue
+            if abs((other['box'][1] + other['box'][3]) / 2.0 - middle) > height:
+                continue
+            bare = re.fullmatch(r'(\d{1,4})\s*([a-z])?', fix_digits(other['text']).lower().strip())
+            if bare:
+                return found(bare.group(1) + ' (unit unclear)', min(line['conf'], other['conf'], 0.4))
     return missing()
 
 

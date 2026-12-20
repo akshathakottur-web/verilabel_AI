@@ -63,6 +63,57 @@
       body.appendChild(row);
     });
 
+    // "What we read from your label": the AI's reading of each item, with how sure it is.
+    const FIELD_LABELS = {
+      food_name: "Name of the food",
+      ingredients: "Ingredients",
+      nutrition: "Nutrition (per 100 g)",
+      allergens: "Allergens",
+      net_quantity: "Net quantity",
+      manufacturing_date: "Manufacturing date",
+      expiry_date: "Expiry / best before",
+      fssai_licence_number: "FSSAI licence number",
+      manufacturer_address: "Manufacturer address",
+      veg_nonveg_mark: "Veg / non-veg mark"
+    };
+    const NUTRIENT_LABELS = {
+      energy_kcal: "Energy (kcal)", protein_g: "Protein (g)", carbohydrate_g: "Carbohydrate (g)",
+      total_sugars_g: "Sugars (g)", total_fat_g: "Fat (g)", saturated_fat_g: "Saturated fat (g)",
+      sodium_mg: "Sodium (mg)"
+    };
+    function fieldText(key, f) {
+      if (key === "nutrition" && f.value && typeof f.value === "object") {
+        return Object.keys(f.value).map(function (k) {
+          return (NUTRIENT_LABELS[k] || k) + ": " + f.value[k];
+        }).join(", ");
+      }
+      if (key === "veg_nonveg_mark") return f.value === "nonveg" ? "Non-vegetarian" : "Vegetarian";
+      return String(f.value);
+    }
+    const fields = r.extracted_fields || {};
+    const fieldsBody = document.getElementById("fieldsBody");
+    Object.keys(FIELD_LABELS).forEach(function (key) {
+      const f = fields[key] || { found: false };
+      const row = document.createElement("tr");
+      cell(row, FIELD_LABELS[key]);
+      let label = "Not found";
+      let cls = "fail";
+      if (f.found) {
+        const c = Number(f.confidence || 0);
+        if (c >= 0.7) { label = "Clear"; cls = "pass"; }
+        else if (c >= 0.5) { label = "OK"; cls = "pass"; }
+        else { label = "Please check"; cls = "other"; }
+      }
+      cell(row, f.found ? fieldText(key, f) : "-");
+      const td = document.createElement("td");
+      const badge = document.createElement("span");
+      badge.className = "badge " + cls;
+      badge.textContent = label;
+      td.appendChild(badge);
+      row.appendChild(td);
+      fieldsBody.appendChild(row);
+    });
+
     const list = document.getElementById("missingList");
     const failed = rules.filter(function (x) { return ruleStatus(x) === "FAIL"; });
     if (rules.length === 0) item(list, "No items could be checked for this photo.");

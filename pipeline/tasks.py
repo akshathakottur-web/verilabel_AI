@@ -1,9 +1,13 @@
+import logging
+
 from celery import shared_task
 
 from compliance.engine import run_compliance
 from scans.models import Scan
 
 from .vision_adapter import get_vision_result
+
+logger = logging.getLogger(__name__)
 
 
 @shared_task
@@ -40,7 +44,8 @@ def process_scan(scan_id):
             scan.product_name = str(food_name)[:200]
             scan.status = 'done'
     except Exception as error:
+        logger.exception('Scan %s failed', scan_id)   # full red error in the server terminal
         scan.status = 'failed'
-        scan.error_message = str(error)[:1000]
+        scan.error_message = (type(error).__name__ + ': ' + str(error))[:1000]
 
     scan.save()

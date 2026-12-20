@@ -1,2 +1,7 @@
-# Member 3 replaces this file with the real routes.
-urlpatterns = []
+from django.urls import path
+
+from .views import ReportView
+
+urlpatterns = [
+    path('scans/<int:scan_id>/report/', ReportView.as_view()),
+]

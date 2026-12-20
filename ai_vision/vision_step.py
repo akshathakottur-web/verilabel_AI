@@ -30,7 +30,7 @@ ALLOWED_CLASSES = {
 SKIP_WHEN_LOW_QUALITY = True
 
 # Settings for the accuracy step. Set RE_READ_CLASSES = [] to turn it off.
-RE_READ_CLASSES = []
+RE_READ_CLASSES = ["nutrition_table", "ingredients", "fssai_no", "allergen"]
 CROP_MARGIN = 12          # pixels added around the YOLO box
 CROP_TARGET_WIDTH = 1400  # crops are enlarged towards this width
 CROP_MAX_SCALE = 4.0      # never enlarge more than this

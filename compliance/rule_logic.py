@@ -35,20 +35,52 @@ def check_field_found(rule, fields, detections):
 def check_detection_found(rule, fields, detections):
     for item in detections:
         if item.get('class') == rule['field_key'] and float(item.get('confidence', 0)) >= MIN_DETECTION_CONF:
+            if item.get('source') == 'ocr_text':
+                return True, f"{rule['name']} found from its printed text (the detector has no logo class)"
             return True, f"{rule['name']} detected"
     return False, f"{rule['name']} not detected on the label"
+
 
 
 def check_nutrition_values(rule, fields, detections):
     required = [k.strip() for k in rule['field_key'].split(',') if k.strip()] or NUTRIENT_KEYS
     field = _field(fields, 'nutrition')
     values = field['value'] if field['found'] and isinstance(field['value'], dict) else {}
-    absent = [k for k in required if k not in values]
+
     if not field['found']:
         return False, 'Nutrition information not found on the label'
+
+    absent = [k for k in required if k not in values]
     if absent:
         return False, 'Nutrition values missing: ' + ', '.join(absent)
-    return True, 'Required nutrition values found'
+
+    # Reject values outside broad plausibility limits.
+    limits = {
+        'energy_kcal': (0, 900),
+        'protein_g': (0, 100),
+        'carbohydrate_g': (0, 100),
+        'total_sugars_g': (0, 100),
+        'total_fat_g': (0, 100),
+        'saturated_fat_g': (0, 100),
+        'sodium_mg': (0, 4000),
+    }
+
+    invalid = []
+    for key in required:
+        value = values.get(key)
+        if key in limits:
+            try:
+                number = float(value)
+                low, high = limits[key]
+                if not low <= number <= high:
+                    invalid.append(f'{key}={value}')
+            except (TypeError, ValueError):
+                invalid.append(f'{key}={value}')
+
+    if invalid:
+        return False, 'Implausible nutrition values: ' + ', '.join(invalid)
+
+    return True, 'Required nutrition values found and within plausibility limits'
 
 
 def allergen_words_in(text):

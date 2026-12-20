@@ -26,3 +26,12 @@ Thumbs.db
 *.pt
 *.onnx
 *.pth
+
+# More secrets: any .env variant (the template .env.example stays tracked)
+.env.*
+!.env.example
+
+# Generated test output
+ml_data/vision_out/
+scan_report.txt
+*.sqlite3

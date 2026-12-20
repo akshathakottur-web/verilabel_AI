@@ -1,3 +1,5 @@
+import re
+
 from django.conf import settings
 
 from .default_rules import DEFAULT_RULES
@@ -23,13 +25,28 @@ def get_active_rules():
     ]
 
 
+def detections_with_logo_text(vision_result):
+    """The trained YOLO model has no fssai_logo class. If OCR read the logo's own word "fssai"
+    on a line by itself, record it as a logo detection that came from text."""
+    detections = list(vision_result.get('detections', []))
+    if any(d.get('class') == 'fssai_logo' for d in detections):
+        return detections
+    for line in vision_result.get('ocr_lines', []):
+        if re.fullmatch(r'\W*fssai\W*', str(line.get('text', '')).strip().lower()) \
+                and float(line.get('confidence', 0)) >= 0.5:
+            detections.append({'class': 'fssai_logo', 'confidence': round(float(line['confidence']), 3),
+                               'box': line['box'], 'source': 'ocr_text'})
+            break
+    return detections
+
+
 def run_compliance(vision_result):
     """Takes a VISION RESULT, returns (extracted_fields, compliance_result)."""
     extracted_fields = extract_fields(vision_result)
     results, score, verdict = evaluate_rules(
         get_active_rules(),
         extracted_fields,
-        vision_result.get('detections', []),
+        detections_with_logo_text(vision_result),
         partial_min=settings.VERDICT_PARTIAL_MIN,
     )
     compliance_result = {
