@@ -1,4 +1,7 @@
 
+import os
+import uuid
+
 from django.conf import settings
 from django.db import models
 
@@ -11,6 +14,11 @@ class Batch(models.Model):
 
     def __str__(self):
         return f'Batch {self.id}'
+
+
+def scan_image_path(instance, filename):
+    """Random file name, so an uploaded photo cannot be found by guessing its original name."""
+    return 'scans/' + uuid.uuid4().hex + os.path.splitext(filename)[1].lower()
 
 
 class Scan(models.Model):
@@ -32,7 +40,7 @@ class Scan(models.Model):
     batch = models.ForeignKey(
         Batch, null=True, blank=True, on_delete=models.SET_NULL, related_name='scans'
     )
-    image = models.ImageField(upload_to='scans/')
+    image = models.ImageField(upload_to=scan_image_path)
     status = models.CharField(max_length=20, choices=STATUS_CHOICES, default='queued')
     created_at = models.DateTimeField(auto_now_add=True)
 

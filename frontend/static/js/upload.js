@@ -6,8 +6,8 @@
   }
   if (typeof renderNavbar === "function") renderNavbar("upload");
 
-  const MAX_MB = 10; // Ask Member 1 for the real limit
-  const ALLOWED = ["image/jpeg", "image/png", "image/webp"];
+  const MAX_MB = 10;
+  const ALLOWED = ["image/jpeg", "image/png"];
   const WAIT_SECONDS = 120;
   let chosenFile = null;
 
@@ -31,7 +31,7 @@
     msg.textContent = "";
     if (!file) return;
     if (ALLOWED.indexOf(file.type) === -1) {
-      showError("Please choose a JPG, PNG or WEBP image.");
+      showError("Please choose a JPG or PNG image.");
       return;
     }
     if (file.size > MAX_MB * 1024 * 1024) {
@@ -69,7 +69,7 @@
     // Never wait forever: give up after WAIT_SECONDS and say what to check.
     const timeout = new Promise(function (resolve) {
       setTimeout(function () {
-        resolve({ ok: false, error: "No answer after " + WAIT_SECONDS + " seconds. Open DevTools > Console and send me the red text." });
+        resolve({ ok: false, error: "The check is taking too long. Please try again, or try a smaller photo." });
       }, WAIT_SECONDS * 1000);
     });
 

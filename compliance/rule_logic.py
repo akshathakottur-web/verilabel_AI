@@ -62,7 +62,7 @@ def check_nutrition_values(rule, fields, detections):
         'total_sugars_g': (0, 100),
         'total_fat_g': (0, 100),
         'saturated_fat_g': (0, 100),
-        'sodium_mg': (0, 4000),
+        'sodium_mg': (0, 40000),
     }
 
     invalid = []
