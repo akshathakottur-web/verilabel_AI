@@ -1,14 +1,16 @@
 (function () {
-  const user = requireLogin(["customer"]);
+  const user = requireLogin(["customer", "inspector"]);
   if (!user) return;
-  renderNavbar("upload");
+  renderNavbar(user.role === "inspector" ? "inspector_mine" : "upload");
+  const tryAgain = document.getElementById("tryAgain");
+  if (tryAgain && user.role === "inspector") tryAgain.href = CONFIG.PAGES.inspector_mine;
 
   const id = new URLSearchParams(window.location.search).get("id");
   const statusText = document.getElementById("statusText");
   const msg = document.getElementById("msg");
   const failActions = document.getElementById("failActions");
   const ORDER = ["queued", "processing", "done"];
-  const MAX_TRIES = 60; // 60 checks x 2 seconds = 2 minutes
+  const MAX_TRIES = 300; // 300 checks x 2 seconds = 10 minutes (several photos take a while)
   let tries = 0;
 
   function fail(text) {
@@ -36,6 +38,10 @@
     if (status === "done" || status === "low_quality") {
       window.location.replace(CONFIG.PAGES.result + "?id=" + encodeURIComponent(id));
       return;
+    }
+    if (status === "not_food") {
+      const why = res.data.ai && res.data.ai.reason ? " (" + res.data.ai.reason + ")" : "";
+      return fail("This does not look like a packaged food product." + why + " Please upload photos of a food product.");
     }
     if (status === "failed") return fail("We could not read this photo. Please try another one.");
     if (tries >= MAX_TRIES) return fail("This is taking too long. Please try again in a few minutes.");

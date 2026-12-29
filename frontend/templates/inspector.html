@@ -3,99 +3,60 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>Verilabel AI - Inspector</title>
-  <link rel="icon" href="data:,">
+  <title>Verilabel AI - Customer submissions</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/staff.css">
   <style>
-    .mini-stats { display: flex; flex-wrap: wrap; gap: 12px; margin: 12px 0 16px; }
-    .mini-stat { background: #e6f2ed; border-radius: 14px; padding: 10px 18px; min-width: 130px; }
-    .mini-stat strong { display: block; font-size: 22px; color: #0f3d2e; }
-    .mini-stat span { font-size: 13px; color: #4d6b62; }
+    .thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; background: #e1ece7; display: block; }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 14px 0; }
+    .photo-tile { position: relative; border-radius: 10px; overflow: hidden; background: #e1ece7; aspect-ratio: 1 / 1; }
+    .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-tile .photo-remove { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+    .photo-tile .photo-label { position: absolute; left: 6px; bottom: 6px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
+    .dropzone { border: 2px dashed #5b9c87; border-radius: 16px; padding: 16px; background: #f4fbf7; margin-bottom: 14px; }
+    .st-comment { font-size: .85rem; color: #4d6b62; max-width: 260px; }
   </style>
 </head>
 <body>
   <div id="navbar"></div>
   <main class="st-main">
-
     <section class="st-card">
-      <h2>Upload a batch</h2>
-      <p class="st-muted">Choose many label photos at once (JPG, PNG or WEBP, up to 10 MB each, up to 50 photos).</p>
+      <h2>Daily report</h2>
+      <p class="st-muted">Pick a day to see how many products you reviewed, then download the report to send to your supervisor.</p>
       <div class="st-row">
-        <button class="st-btn st-btn-light" id="pickBtn" type="button">Choose photos</button>
-        <input id="filesInput" type="file" accept="image/jpeg,image/png,image/webp" multiple class="hidden">
+        <label for="reportDate" class="st-muted" style="margin:0">Day</label>
+        <input id="reportDate" class="st-input" type="date" style="max-width:220px">
+        <button class="st-btn" id="reportBtn" type="button">Download report (PDF)</button>
       </div>
-      <ul class="st-files" id="fileList"></ul>
-      <button class="st-btn" id="batchBtn" type="button" disabled>Check all labels</button>
-      <div class="st-error" id="batchMsg" role="alert"></div>
+      <div class="st-error" id="reportMsg" role="alert"></div>
+      <div class="st-grid">
+        <div class="st-stat"><div class="num" id="sumReviewed">0</div><div class="lab">Products reviewed</div></div>
+        <div class="st-stat"><div class="num" id="sumVerified" style="color:#1b7a3d">0</div><div class="lab">Green tick (verified)</div></div>
+        <div class="st-stat"><div class="num" id="sumNot" style="color:#b3261e">0</div><div class="lab">Red dot (not verified)</div></div>
+        <div class="st-stat"><div class="num" id="sumWaiting">0</div><div class="lab">Customer products waiting</div></div>
+      </div>
     </section>
 
     <section class="st-card">
-      <h2>My batches</h2>
-      <p class="st-muted">All the labels you have scanned, with their review status.</p>
-      <div class="mini-stats" id="mineCounts"></div>
-      <p class="st-muted hidden" id="mineEmpty">You have not scanned any labels yet. Upload your first batch above.</p>
-      <div class="st-wrap hidden" id="mineWrap">
+      <h2>Customer submissions</h2>
+      <p class="st-muted">Products that customers checked. Open one to compare the AI result with the physical product, then give it a green tick or a red dot with a comment.</p>
+      <div class="st-row">
+        <button class="st-btn st-btn-small" id="tabPending" type="button">Waiting for review</button>
+        <button class="st-btn st-btn-light st-btn-small" id="tabReviewed" type="button">Reviewed</button>
+        <button class="st-btn st-btn-light st-btn-small" id="tabAll" type="button">All</button>
+        <button class="st-btn st-btn-light st-btn-small" id="clearBtn" type="button" style="margin-left:auto">Clear reviewed from my list</button>
+      </div>
+      <p class="st-muted" id="loading">Loading...</p>
+      <div class="st-error" id="msg" role="alert"></div>
+      <p class="hidden" id="emptyBox">Nothing here yet.</p>
+      <div class="st-wrap hidden" id="tableWrap">
         <table class="st-table">
-          <thead><tr><th>Product</th><th>Score</th><th>Verdict</th><th>Status</th><th>Review</th><th></th><th></th></tr></thead>
-          <tbody id="mineBody"></tbody>
+          <thead><tr><th></th><th>Product</th><th>Customer</th><th>Date</th><th>Score</th><th>Customer comment</th><th>Review</th><th></th></tr></thead>
+          <tbody id="listBody"></tbody>
         </table>
       </div>
-      <div class="st-error" id="mineMsg" role="alert"></div>
-    </section>
-
-    <section class="st-card">
-      <h2>Your batches</h2>
-      <p class="st-muted hidden" id="batchEmpty">No batches yet. Upload your first batch above.</p>
-      <div class="st-wrap hidden" id="batchWrap">
-        <table class="st-table">
-          <thead><tr><th>Batch</th><th>Date</th><th>Photos</th><th>Compliant</th><th>Non-compliant</th><th>Reviewed</th><th></th></tr></thead>
-          <tbody id="batchBody"></tbody>
-        </table>
-      </div>
-      <div class="st-error" id="listMsg" role="alert"></div>
-    </section>
-
-    <section class="st-card hidden" id="detailCard">
-      <h2 id="detailTitle">Batch</h2>
-      <p class="st-muted" id="detailSummary"></p>
-      <div class="st-wrap">
-        <table class="st-table">
-          <thead><tr><th>Product</th><th>Score</th><th>Verdict</th><th>Status</th><th>Review</th><th></th><th></th></tr></thead>
-          <tbody id="detailBody"></tbody>
-        </table>
-      </div>
-      <div class="st-error" id="detailMsg" role="alert"></div>
     </section>
   </main>
-
-  <div class="st-overlay hidden" id="reviewModal" role="dialog" aria-modal="true" aria-labelledby="reviewTitle">
-    <div class="st-modal">
-      <h3 id="reviewTitle">Mark as reviewed</h3>
-      <p class="st-muted">Type your name and designation to confirm that you have checked this result.</p>
-      <div class="st-field">
-        <label for="reviewText">Confirmation</label>
-        <input class="st-input" id="reviewText" type="text" placeholder="For example: A. Kumar, Food Safety Officer">
-      </div>
-      <div class="st-error" id="reviewMsg" role="alert"></div>
-      <div class="st-row">
-        <button class="st-btn" id="reviewOk" type="button">Confirm</button>
-        <button class="st-btn st-btn-light" id="reviewCancel" type="button">Cancel</button>
-      </div>
-    </div>
-  </div>
-
-  <div class="st-overlay hidden" id="byModal" role="dialog" aria-modal="true" aria-labelledby="byTitle">
-    <div class="st-modal">
-      <h3 id="byTitle">Reviewed by</h3>
-      <p><strong>Inspector ID:</strong> <span id="byName"></span></p>
-      <p><strong>Name and designation:</strong> <span id="byNote"></span></p>
-      <p><strong>Date:</strong> <span id="byDate"></span></p>
-      <div class="st-row">
-        <button class="st-btn st-btn-light" id="byClose" type="button">Close</button>
-      </div>
-    </div>
-  </div>
 
   <script src="/static/js/config.js"></script>
   <script src="/static/js/demo-banner.js"></script>
@@ -103,7 +64,7 @@
   <script src="/static/js/api.js"></script>
   <script src="/static/js/layout.js"></script>
   <script src="/static/js/staff-api.js"></script>
-  <script src="/static/js/inspector_common.js"></script>
-  <script src="/static/js/inspector_page.js"></script>
+  <script src="/static/js/camera.js"></script>
+  <script src="/static/js/inspector.js"></script>
 </body>
 </html>

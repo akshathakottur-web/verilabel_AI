@@ -1,4 +1,4 @@
-"""Image quality check for Verilabel AI (Member 2).
+﻿"""Image quality check for Verilabel AI (Member 2).
 
 Checks three things: resolution, blur, brightness.
 All limits are at the top so they are easy to tune.
@@ -6,7 +6,7 @@ All limits are at the top so they are easy to tune.
 import cv2
 
 # ---- Limits (tuned on 310 team photos and the fake bad samples) ----
-MIN_LONG_SIDE = 600        # longer side of the ORIGINAL photo, in pixels
+MIN_LONG_SIDE = 300        # longer side of the ORIGINAL photo, in pixels
 MIN_SHORT_SIDE = 100       # shorter side (allows wide close-ups like a licence line)
 MIN_PIXELS = 40000         # width x height of the ORIGINAL photo
 BLUR_THRESHOLD = 80.0      # Laplacian variance below this = blurry

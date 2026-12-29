@@ -20,6 +20,13 @@ from ai_vision.image_cleaning import clean_image
 # Ways of preparing the image before OCR. We compare them on real photos.
 VARIANTS = ["gray", "clahe", "upscale"]
 
+# Small photos (a close-up of a printed paragraph can be only ~600 px wide) have tiny letters.
+# They are enlarged until their long side is about this many pixels, but never by more than
+# MAX_UPSCALE. Big photos keep the old 1.5x. Set ADAPTIVE_UPSCALE = False to go back to 1.5x.
+ADAPTIVE_UPSCALE = True
+UPSCALE_TARGET_LONG_SIDE = 1800
+MAX_UPSCALE = 3.0
+
 # Set to False to skip Hindi completely (faster, English only).
 USE_HINDI = False
 
@@ -70,6 +77,14 @@ def devanagari_share(text):
     return dev / len(letters)
 
 
+def upscale_factor(image):
+    """How much to enlarge the (already cleaned) image before OCR."""
+    if not ADAPTIVE_UPSCALE:
+        return 1.5
+    longest = max(image.shape[:2])
+    return max(1.5, min(MAX_UPSCALE, UPSCALE_TARGET_LONG_SIDE / float(longest)))
+
+
 def prepare(img, variant):
     """Return the image to give to EasyOCR for this variant."""
     cleaned = clean_image(img)
@@ -83,7 +98,8 @@ def prepare(img, variant):
         return boosted
     if variant == "upscale":
         # Make small text bigger so it is easier to read.
-        return cv2.resize(boosted, None, fx=1.5, fy=1.5, interpolation=cv2.INTER_CUBIC)
+        factor = upscale_factor(boosted)
+        return cv2.resize(boosted, None, fx=factor, fy=factor, interpolation=cv2.INTER_CUBIC)
     raise ValueError("Unknown variant: " + str(variant))
 
 

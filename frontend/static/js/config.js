@@ -29,6 +29,14 @@ const CONFIG = {
     inspectorMyScans: "/api/inspector/scans/?scope=mine",
     inspectorAllScans: "/api/inspector/scans/?scope=all",
     inspectorReview: "/api/inspector/scans/{id}/review/",
+    inspectorCustomerScans: "/api/inspector/customer-scans/",
+    inspectorSummary: "/api/inspector/summary/",
+    inspectorReport: "/api/inspector/report/",
+
+    // Comments and name correction (the owner of a scan)
+    scanComment: "/api/scans/{id}/comment/",
+    scanName: "/api/scans/{id}/name/",
+    clearHistory: "/api/scans/clear/",
 
     // Admin
     adminRules: "/api/admin/rules/",
@@ -45,6 +53,7 @@ const CONFIG = {
     result: "/app/result/",
     history: "/app/history/",
     inspector: "/app/inspector/",
+    inspector_mine: "/app/inspector_mine/",
     inspector_all: "/app/inspector_all/",
     admin_rules: "/app/admin_rules/",
     admin_history: "/app/admin_history/",

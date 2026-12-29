@@ -220,9 +220,10 @@ class InspectorScansView(APIView):
 
         scans = Scan.objects.filter(uploaded_by__role="inspector").select_related(
             "uploaded_by", "reviewed_by"
-        )
+        ).prefetch_related("images")
         if scope == "mine":
             scans = scans.filter(uploaded_by=request.user)
+        scans = scans.exclude(hidden_by__user=request.user)
         return Response(ScanSerializer(scans, many=True).data)
 
 
@@ -235,7 +236,8 @@ class CustomerScansView(APIView):
     def get(self, request):
         scans = Scan.objects.filter(
             uploaded_by__role="customer", status="done"
-        ).select_related("uploaded_by", "reviewed_by")
+        ).select_related("uploaded_by", "reviewed_by").prefetch_related("images")
+        scans = scans.exclude(hidden_by__user=request.user)
 
         review = request.query_params.get("review")
         if review:
@@ -257,8 +259,13 @@ class ReviewScanView(APIView):
         )
         if scan is None or not can_view_scan(request.user, scan):
             return error("Scan not found.", status.HTTP_404_NOT_FOUND)
+        decision = request.data.get("decision")
+        comment = request.data.get("comment")
+        if not decision and request.data.get("confirmation"):
+            # the older form of this call: a typed confirmation counts as "verified"
+            decision, comment = "verified", request.data.get("confirmation")
         try:
-            review_scan(scan, request.user, request.data.get("confirmation"))
+            review_scan(scan, request.user, decision, comment)
         except ValueError as e:
             return error(str(e))
         return Response(ScanSerializer(scan).data)

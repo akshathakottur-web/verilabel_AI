@@ -70,7 +70,7 @@ function ruleResult(r) { return r.status || ""; }   // "PASS" or "FAIL"
 
 const STATUS_LABELS = {
   queued: "Waiting", processing: "Checking", done: "Done",
-  failed: "Failed", low_quality: "Photo too unclear"
+  failed: "Failed", low_quality: "Photo too unclear", not_food: "Not a food product"
 };
 function statusClass(status) {
   if (status === "done") return "good";

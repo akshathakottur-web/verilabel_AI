@@ -6,13 +6,15 @@
   <title>Verilabel AI - History</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/staff.css">
+  <style>.thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; background: #e1ece7; display: block; } .st-comment { font-size: .85rem; color: #4d6b62; max-width: 240px; }</style>
 </head>
 <body>
   <div id="navbar"></div>
   <main class="st-main">
     <section class="st-card">
       <h2>Your scan history</h2>
-      <p class="st-muted">Every label you have checked. A reviewed result shows who reviewed it and when.</p>
+      <div class="st-row" style="justify-content:flex-end"><button class="st-btn st-btn-light st-btn-small hidden" id="clearBtn" type="button">Clear history</button></div>
+      <p class="st-muted">Every product you have checked. A green tick means an inspector verified it, a red dot means it was not verified. Your comments and the inspector's comments are shown here.</p>
       <p class="st-muted" id="loading">Loading...</p>
       <div class="st-error" id="msg" role="alert"></div>
 
@@ -20,7 +22,7 @@
 
       <div class="st-wrap hidden" id="tableWrap">
         <table class="st-table">
-          <thead><tr><th>Date</th><th>Product</th><th>Score</th><th>Status</th><th>Review</th><th></th></tr></thead>
+          <thead><tr><th></th><th>Date</th><th>Product</th><th>Score</th><th>Status</th><th>Inspector review</th><th>Your comment</th><th></th></tr></thead>
           <tbody id="historyBody"></tbody>
         </table>
       </div>

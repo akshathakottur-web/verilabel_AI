@@ -17,8 +17,8 @@ function navItemsFor(role) {
   }
   if (role === "inspector") {
     return [
-      { id: "inspector", label: "Batches", href: P.inspector },
-      { id: "inspector_all", label: "All batches", href: P.inspector_all }
+      { id: "inspector", label: "Customer submissions", href: P.inspector },
+      { id: "inspector_mine", label: "My checks", href: P.inspector_mine }
     ];
   }
   if (role === "admin") {
@@ -29,6 +29,30 @@ function navItemsFor(role) {
     ];
   }
   return [];
+}
+
+// A green tick (verified) or a red dot (not verified) with a word next to it.
+function makeDecisionMark(decision) {
+  const wrap = document.createElement("span");
+  wrap.style.whiteSpace = "nowrap";
+  if (decision !== "verified" && decision !== "not_verified") {
+    wrap.textContent = "Not reviewed yet";
+    return wrap;
+  }
+  const good = decision === "verified";
+  const icon = document.createElement("span");
+  icon.className = good ? "mark-tick" : "mark-dot";
+  icon.setAttribute("aria-hidden", "true");
+  icon.style.cssText = "display:inline-block;width:22px;height:22px;border-radius:50%;margin-right:6px;" +
+    "vertical-align:middle;text-align:center;line-height:22px;color:#fff;font-weight:700;font-size:14px;" +
+    "background:" + (good ? "#1b7a3d" : "#b3261e");
+  icon.textContent = good ? "\u2713" : "";
+  const word = document.createElement("strong");
+  word.textContent = good ? "Verified" : "Not verified";
+  word.style.color = good ? "#1b7a3d" : "#b3261e";
+  wrap.appendChild(icon);
+  wrap.appendChild(word);
+  return wrap;
 }
 
 function homeUrlFor(role) {

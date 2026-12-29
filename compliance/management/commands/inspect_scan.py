@@ -13,7 +13,7 @@ from pathlib import Path
 from django.conf import settings
 from django.core.management.base import BaseCommand
 
-from compliance.engine import run_compliance
+from compliance.engine import run_compliance_multi
 from scans.models import Scan
 
 
@@ -80,7 +80,8 @@ class Command(BaseCommand):
 
         fields, compliance = scan.extracted_fields, scan.compliance_result
         if options['rerun'] and scan.vision_result:
-            fields, compliance = run_compliance(scan.vision_result)
+            photos = (scan.vision_result or {}).get('images') or [scan.vision_result]
+            fields, compliance = run_compliance_multi(photos)
             scan.extracted_fields = fields
             scan.compliance_result = compliance
             scan.score = compliance.get('score')
@@ -88,8 +89,13 @@ class Command(BaseCommand):
             scan.save()
             self.stdout.write('Compliance step run again and saved.\n')
 
+        vision = scan.vision_result or {}
+        photos = vision.get('images') or [vision]
         report = build_report(scan.id, scan.status, scan.error_message,
-                              scan.vision_result, fields, compliance)
+                              photos[0], fields, compliance)
+        for number, extra in enumerate(photos[1:], start=2):
+            report += '\n\n----- PHOTO %d -----\n' % number
+            report += build_report(scan.id, scan.status, '', extra, {}, {})
         path = Path(settings.BASE_DIR) / 'scan_report.txt'
         path.write_text(report, encoding='utf-8')
         self.stdout.write(report)

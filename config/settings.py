@@ -35,6 +35,7 @@ MIDDLEWARE = [
     'django.contrib.auth.middleware.AuthenticationMiddleware',
     'django.contrib.messages.middleware.MessageMiddleware',
     'django.middleware.clickjacking.XFrameOptionsMiddleware',
+    'config.nocache.NoStaleFilesMiddleware',
 ]
 
 ROOT_URLCONF = 'config.urls'
@@ -118,3 +119,14 @@ ALLOW_ADMIN_SIGNUP = False
 ALLOW_INSPECTOR_SIGNUP = False
 # Score limit for the verdict
 VERDICT_PARTIAL_MIN = 70
+# True = the Alternatives box may look products up online (Open Food Facts).
+ALTERNATIVES_ONLINE = os.getenv('ALTERNATIVES_ONLINE', 'True') == 'True'
+
+# Groq (https://console.groq.com): an AI model that looks at the photos together with what YOLO
+# and OCR found. Put the key ONLY in your private .env file (never in code, never on GitHub).
+GROQ_API_KEY = os.getenv('GROQ_API_KEY', '').strip()
+GROQ_MODEL = os.getenv('GROQ_MODEL', 'qwen/qwen3.8-27b').strip()
+GROQ_ENABLED = os.getenv('GROQ_ENABLED', 'True') == 'True' and bool(GROQ_API_KEY)
+# False = send only the text (OCR + YOLO summary), never the photos.
+GROQ_SEND_IMAGES = os.getenv('GROQ_SEND_IMAGES', 'True') == 'True'
+GROQ_TIMEOUT_SECONDS = int(os.getenv('GROQ_TIMEOUT_SECONDS', '45'))

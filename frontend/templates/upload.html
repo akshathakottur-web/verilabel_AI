@@ -6,24 +6,32 @@
   <title>Verilabel AI - New scan</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 14px 0; }
+    .photo-tile { position: relative; border-radius: 10px; overflow: hidden; background: #e1ece7; aspect-ratio: 1 / 1; }
+    .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-tile .photo-remove { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0, 0, 0, .65); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+    .photo-tile .photo-label { position: absolute; left: 6px; bottom: 6px; background: rgba(0, 0, 0, .6); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
+  </style>
 </head>
 <body>
   <div id="navbar"></div>
   <main class="app-main">
     <div class="card">
-      <h2>Check a food label</h2>
-      <p class="up-muted">Take a clear, well-lit photo of the label, or choose one from your device. One photo at a time.</p>
+      <h2>Check a food product</h2>
+      <p class="up-muted">Add 1 to 4 clear photos of the <b>same product</b>: for example the front, the back, and the side where the dates are printed. More photos mean fewer items marked as missing.</p>
 
       <div class="dropzone">
         <div class="up-row">
-          <button class="up-btn up-btn-light" id="cameraBtn" type="button">Use camera</button>
-          <button class="up-btn up-btn-light" id="fileBtn" type="button">Upload photo</button>
+          <button class="up-btn up-btn-light" id="cameraBtn" type="button">Take a photo</button>
+          <button class="up-btn up-btn-light" id="fileBtn" type="button">Add photos</button>
         </div>
-        <input id="fileInput" type="file" accept="image/jpeg,image/png" class="hidden">
-        <div id="previewBox" class="up-preview hidden"><img id="preview" alt="Preview of the chosen label photo"></div>
+        <input id="fileInput" type="file" accept="image/jpeg,image/png" multiple class="hidden">
+        <div id="photoGrid" class="photo-grid"></div>
+        <p id="photoCount" class="up-muted"></p>
       </div>
 
-      <button class="up-btn" id="uploadBtn" type="button" disabled>Check this label</button>
+      <button class="up-btn" id="uploadBtn" type="button" disabled>Check this product</button>
       <div class="up-error" id="msg" role="alert"></div>
     </div>
   </main>

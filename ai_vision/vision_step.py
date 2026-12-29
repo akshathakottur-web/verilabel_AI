@@ -99,29 +99,57 @@ def _reread_crop(img, box):
     return lines, (x1, y1, x2, y2)
 
 
+
 def improve_with_crops(img, detections, ocr_lines):
-    """Re-read the important boxes; keep the new lines where they look better."""
+    """Re-read important boxes and prefer crop OCR for nutrition tables."""
     best = {}
+
     for d in detections:
         if d["class"] in RE_READ_CLASSES:
-            if d["class"] not in best or d["confidence"] > best[d["class"]]["confidence"]:
+            if (
+                d["class"] not in best
+                or d["confidence"] > best[d["class"]]["confidence"]
+            ):
                 best[d["class"]] = d
 
     for cls in RE_READ_CLASSES:
         det = best.get(cls)
         if det is None:
             continue
+
         new_lines, region = _reread_crop(img, det["box"])
+
         if not new_lines:
             continue
-        old = [l for l in ocr_lines if _center_inside(l["box"], region)]
-        if old and _average_conf(new_lines) < _average_conf(old):
-            continue    # the first read was better, keep it
-        old_ids = set(id(l) for l in old)
-        ocr_lines = [l for l in ocr_lines if id(l) not in old_ids] + new_lines
 
-    ocr_lines.sort(key=lambda l: (l["box"][1], l["box"][0]))
+        old = [
+            line for line in ocr_lines
+            if _center_inside(line["box"], region)
+        ]
+
+        # Nutrition crop has better individual nutrient readings,
+        # even when its overall average confidence is lower.
+        if cls == "nutrition_table":
+            old_ids = set(id(line) for line in old)
+            ocr_lines = [
+                line for line in ocr_lines
+                if id(line) not in old_ids
+            ] + new_lines
+            continue
+
+        # Keep the existing comparison for other detection classes.
+        if old and _average_conf(new_lines) < _average_conf(old):
+            continue
+
+        old_ids = set(id(line) for line in old)
+        ocr_lines = [
+            line for line in ocr_lines
+            if id(line) not in old_ids
+        ] + new_lines
+
+    ocr_lines.sort(key=lambda line: (line["box"][1], line["box"][0]))
     return ocr_lines
+
 
 
 def run_vision(image_path, timings=None):

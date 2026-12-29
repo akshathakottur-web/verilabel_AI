@@ -6,6 +6,36 @@
   <title>Verilabel AI - Result</title>
   <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="/static/css/style.css">
+  <style>
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(130px, 1fr)); gap: 10px; margin-top: 12px; }
+    .photo-grid a { display: block; border-radius: 10px; overflow: hidden; background: #e1ece7; aspect-ratio: 1 / 1; }
+    .photo-grid img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .txt { width: 100%; min-height: 84px; padding: 10px 12px; border: 1.5px solid #b7cbc2; border-radius: 12px; font: 1rem "Poppins", Arial, sans-serif; color: #14302a; resize: vertical; }
+    .line-input { width: 100%; padding: 10px 12px; border: 1.5px solid #b7cbc2; border-radius: 12px; font: 1rem "Poppins", Arial, sans-serif; color: #14302a; }
+    .choice-row { display: flex; gap: 12px; flex-wrap: wrap; margin: 12px 0; }
+    .choice { flex: 1 1 200px; display: flex; align-items: center; gap: 10px; padding: 12px 14px; border: 2px solid #b7cbc2; border-radius: 14px; cursor: pointer; background: #fff; color: #14302a; font: 600 1rem "Poppins", Arial, sans-serif; text-align: left; }
+    .choice.on-good { border-color: #1b7a3d; background: #e6f6ec; }
+    .choice.on-bad { border-color: #b3261e; background: #fdeceb; }
+    .ok-msg { min-height: 1.3em; margin-top: 8px; color: #14583c; }
+    .review-box { padding: 12px 14px; border-radius: 12px; background: #f4fbf7; color: #14302a; }
+    .alt-title { margin: 18px 0 4px; font-size: 1.05rem; color: #14302a; }
+    .alt-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(170px, 1fr)); gap: 14px; margin-top: 10px; }
+    .alt-card { border: 1px solid #dbe7e1; border-radius: 14px; overflow: hidden; background: #fff; display: flex; flex-direction: column; color: #14302a; text-decoration: none; }
+    .alt-card img { width: 100%; height: 150px; object-fit: contain; background: #f5faf7; display: block; }
+    .alt-body { padding: 10px 12px 12px; display: flex; flex-direction: column; gap: 4px; }
+    .alt-name { font-weight: 600; font-size: .95rem; }
+    .alt-brand, .alt-why { color: #4d6b62; font-size: .8rem; }
+    .alt-tag { color: #1b7a3d; font-weight: 600; font-size: .8rem; }
+    .grade { display: inline-block; min-width: 26px; text-align: center; border-radius: 6px; font-weight: 700; color: #fff; padding: 1px 8px; }
+    .grade-A { background: #1b7a3d; } .grade-B { background: #6aa84f; } .grade-C { background: #e2b100; color: #222; }
+    .grade-D { background: #e67e22; } .grade-E { background: #c0392b; }
+    .alt-ph { height: 150px; display: flex; align-items: center; justify-content: center; background: #eaf4ef; color: #1b7a3d; font-size: 2.6rem; font-weight: 700; }
+    .shop-links { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    .shop-links a { font-size: .75rem; padding: 3px 9px; border: 1px solid #5b9c87; border-radius: 999px; color: #14583c; text-decoration: none; background: #f4fbf7; }
+    .ai-list { margin: 8px 0 0; padding-left: 20px; }
+    .guess { padding: 10px 14px; border-radius: 12px; background: #f4fbf7; color: #14302a; margin-bottom: 4px; display: flex; gap: 12px; align-items: center; flex-wrap: wrap; }
+    .guess img { width: 54px; height: 54px; object-fit: contain; border-radius: 8px; background: #fff; }
+  </style>
 </head>
 <body>
   <div id="navbar"></div>
@@ -18,6 +48,14 @@
 
       <div class="card">
         <h2 id="productName"></h2>
+        <div id="nameEdit" class="hidden" style="margin-bottom:12px">
+          <label for="nameInput" class="up-muted" style="display:block;margin-bottom:6px">Is the product name wrong? Type the right one:</label>
+          <div class="up-row">
+            <input id="nameInput" class="line-input" type="text" maxlength="200" style="flex:1 1 220px">
+            <button class="up-btn up-btn-light" id="nameBtn" type="button" style="flex:0 0 auto;width:auto;padding:0 18px">Save name</button>
+          </div>
+          <div class="ok-msg" id="nameMsg"></div>
+        </div>
         <div class="score-row">
           <div class="score-ring">
             <svg viewBox="0 0 120 120" aria-hidden="true">
@@ -26,16 +64,60 @@
             </svg>
             <div class="score-num" id="score"></div>
           </div>
-          <div class="verdict" id="verdict"></div>
+          <div>
+            <div class="verdict" id="verdict"></div>
+            <div id="gradeLine" class="up-muted" style="margin-top:6px"></div>
+          </div>
         </div>
         <div class="up-row" style="margin-top:18px">
           <button class="up-btn" id="pdfBtn" type="button">Download PDF report</button>
-          <a class="up-btn up-btn-light" href="/app/upload/">Scan another label</a>
+          <a class="up-btn up-btn-light" id="backLink" href="/app/upload/">Scan another label</a>
         </div>
         <div class="up-error" id="pdfMsg" role="alert"></div>
       </div>
 
-      <div class="card">
+      <div class="card" id="photosCard">
+        <h2>Photos</h2>
+        <p class="up-muted">Click a photo to open it full size.</p>
+        <div id="photoGrid" class="photo-grid"></div>
+      </div>
+
+      <div class="card hidden" id="aiCard">
+        <h2>AI check</h2>
+        <p class="up-muted">An AI model looked at your photos together with what the detector (YOLO) and the text reader (OCR) found.</p>
+        <div id="aiBox" class="review-box"></div>
+      </div>
+
+      <div class="card" id="reviewCard">
+        <h2>Inspector review</h2>
+        <div id="reviewStatus" class="review-box"></div>
+        <div id="reviewForm" class="hidden">
+          <p class="up-muted" style="margin-top:14px">Compare the AI result with the physical product, then choose:</p>
+          <div class="choice-row">
+            <button type="button" class="choice" id="chooseGood"><span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:#1b7a3d;color:#fff;text-align:center;line-height:24px">&#10003;</span> Verified (green tick)</button>
+            <button type="button" class="choice" id="chooseBad"><span style="display:inline-block;width:24px;height:24px;border-radius:50%;background:#b3261e"></span> Not verified (red dot)</button>
+          </div>
+          <label for="reviewComment" class="up-muted" style="display:block;margin-bottom:6px">Your comment (required for a red dot)</label>
+          <textarea id="reviewComment" class="txt" maxlength="1000" placeholder="For example: all mandatory details match the pack."></textarea>
+          <div class="up-row" style="margin-top:12px"><button class="up-btn" id="reviewBtn" type="button">Save review</button></div>
+          <div class="up-error" id="reviewErr" role="alert"></div>
+          <div class="ok-msg" id="reviewOk"></div>
+        </div>
+      </div>
+
+      <div class="card" id="commentCard">
+        <h2 id="commentTitle">Your comment</h2>
+        <div id="commentRead" class="review-box hidden"></div>
+        <div id="commentForm" class="hidden">
+          <p class="up-muted">Tell us what you think about this product. The inspector can read it, and it stays in your history.</p>
+          <textarea id="commentInput" class="txt" maxlength="1000" placeholder="Write your comment here"></textarea>
+          <div class="up-row" style="margin-top:12px"><button class="up-btn up-btn-light" id="commentBtn" type="button">Save comment</button></div>
+          <div class="up-error" id="commentErr" role="alert"></div>
+          <div class="ok-msg" id="commentOk"></div>
+        </div>
+      </div>
+
+      <div class="card" id="rulesCard">
         <h2>Mandatory items</h2>
         <div class="table-wrap">
           <table>
@@ -45,9 +127,9 @@
         </div>
       </div>
 
-      <div class="card">
-        <h2>What we read from your label</h2>
-        <p class="up-muted">The AI reads the photo. Items marked "Please check" were hard to read, so look at them yourself.</p>
+      <div class="card" id="readCard">
+        <h2>What we read from the label</h2>
+        <p class="up-muted">The AI reads the photos. Items marked "Please check" were hard to read, so look at them yourself.</p>
         <div class="table-wrap">
           <table>
             <thead><tr><th>Item</th><th>What we read</th><th>How sure</th></tr></thead>
@@ -56,14 +138,14 @@
         </div>
       </div>
 
-      <div class="card">
+      <div class="card" id="missingCard">
         <h2>Missing items</h2>
         <ul class="plain-list" id="missingList"></ul>
       </div>
 
-      <div class="card">
+      <div class="card" id="altCard">
         <h2>Better alternatives</h2>
-        <div id="altBox"><p class="up-muted">Loading...</p></div>
+        <div id="altBox"><p class="up-muted">Looking for healthier products...</p></div>
       </div>
     </div>
   </main>

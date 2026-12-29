@@ -1,0 +1,63 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Verilabel AI - My checks</title>
+  <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="/static/css/staff.css">
+  <style>
+    .thumb { width: 46px; height: 46px; object-fit: cover; border-radius: 8px; background: #e1ece7; display: block; }
+    .photo-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); gap: 10px; margin: 14px 0; }
+    .photo-tile { position: relative; border-radius: 10px; overflow: hidden; background: #e1ece7; aspect-ratio: 1 / 1; }
+    .photo-tile img { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .photo-tile .photo-remove { position: absolute; top: 4px; right: 4px; width: 26px; height: 26px; border-radius: 50%; border: 0; background: rgba(0,0,0,.65); color: #fff; font-size: 16px; line-height: 1; cursor: pointer; }
+    .photo-tile .photo-label { position: absolute; left: 6px; bottom: 6px; background: rgba(0,0,0,.6); color: #fff; font-size: 11px; padding: 2px 6px; border-radius: 6px; }
+    .dropzone { border: 2px dashed #5b9c87; border-radius: 16px; padding: 16px; background: #f4fbf7; margin-bottom: 14px; }
+    .st-comment { font-size: .85rem; color: #4d6b62; max-width: 260px; }
+  </style>
+</head>
+<body>
+  <div id="navbar"></div>
+  <main class="st-main">
+    <section class="st-card">
+      <h2>Check a product</h2>
+      <p class="st-muted">Add 1 to 4 clear photos of <b>one product</b> (front, back, side). You get one result and can then give it a green tick or a red dot with a comment.</p>
+      <div class="dropzone">
+        <div class="st-row">
+          <button class="st-btn st-btn-light" id="cameraBtn" type="button">Take a photo</button>
+          <button class="st-btn st-btn-light" id="fileBtn" type="button">Add photos</button>
+        </div>
+        <input id="fileInput" type="file" accept="image/jpeg,image/png" multiple class="hidden">
+        <div id="photoGrid" class="photo-grid"></div>
+        <p class="st-muted" id="photoCount"></p>
+      </div>
+      <button class="st-btn" id="uploadBtn" type="button" disabled>Check this product</button>
+      <div class="st-error" id="msg" role="alert"></div>
+    </section>
+
+    <section class="st-card">
+      <div class="st-row" style="justify-content:space-between"><h2 style="margin:0">My checks</h2><button class="st-btn st-btn-light st-btn-small hidden" id="clearBtn" type="button">Clear my checks</button></div>
+      <p class="st-muted">Products you checked yourself.</p>
+      <p class="st-muted" id="loading">Loading...</p>
+      <div class="st-error" id="listMsg" role="alert"></div>
+      <p class="hidden" id="emptyBox">You have not checked a product yet.</p>
+      <div class="st-wrap hidden" id="tableWrap">
+        <table class="st-table">
+          <thead><tr><th></th><th>Product</th><th>Date</th><th>Score</th><th>Status</th><th>Review</th><th></th></tr></thead>
+          <tbody id="listBody"></tbody>
+        </table>
+      </div>
+    </section>
+  </main>
+
+  <script src="/static/js/config.js"></script>
+  <script src="/static/js/demo-banner.js"></script>
+  <script src="/static/js/mockdata.js"></script>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/layout.js"></script>
+  <script src="/static/js/staff-api.js"></script>
+  <script src="/static/js/camera.js"></script>
+  <script src="/static/js/inspector_mine.js"></script>
+</body>
+</html>

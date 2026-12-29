@@ -24,7 +24,7 @@ async function realRequest(method, pathKey, opts) {
       headers["Content-Type"] = "application/json";
       body = JSON.stringify(opts.body);
     }
-    const res = await fetch(buildUrl(pathKey, opts.id), { method: method, headers: headers, body: body });
+    const res = await fetch(buildUrl(pathKey, opts.id) + (opts.query || ""), { method: method, headers: headers, body: body });
 
     if (opts.download) {
       if (!res.ok) return { ok: false, error: "Could not download the file." };
@@ -63,6 +63,25 @@ function apiUpload(file) {
   const form = new FormData();
   form.append("image", file);
   return CONFIG.USE_MOCK ? mockRequest("POST", "upload", { file: file }) : realRequest("POST", "upload", { form: form });
+}
+// One product, 1 to 4 photos (front, back, side...). The server expects them in the field "images".
+function apiUploadProduct(files) {
+  if (CONFIG.USE_MOCK) return mockRequest("POST", "upload", { file: files[0] });
+  const form = new FormData();
+  files.forEach(function (f) { form.append("images", f); });
+  return realRequest("POST", "upload", { form: form });
+}
+// Any call with an id in the address and a JSON body, for example saving a comment or a review.
+function apiSend(method, pathKey, id, body) {
+  return realRequest(method, pathKey, { id: id, body: body });
+}
+// A GET with a query string such as "?date=2026-12-31".
+function apiGetQuery(pathKey, query) {
+  return realRequest("GET", pathKey, { query: query });
+}
+// Saves a PDF that needs a query string (the inspector's daily report).
+function apiDownloadQuery(pathKey, query, filename) {
+  return realRequest("GET", pathKey, { query: query, download: true, filename: filename });
 }
 // Saves a file such as the PDF report
 function apiDownload(pathKey, id, filename) {
